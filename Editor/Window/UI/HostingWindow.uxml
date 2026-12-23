@@ -1,0 +1,75 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="True">
+    <ui:VisualElement name="cuvara-hosting-root" class="cuvara-hosting-root">
+        <ui:VisualElement name="cuvara-hosting-banner" class="cuvara-hosting-banner">
+            <ui:VisualElement name="cuvara-hosting-busy" class="cuvara-hosting-busy">
+                <ui:Label name="cuvara-hosting-busy-label" class="cuvara-hosting-busy-label" text="Working..." />
+                <ui:Button name="cuvara-hosting-busy-stop" class="cuvara-hosting-button" text="Stop waiting" tooltip="Stop waiting for the operation. The operation keeps running on the server." />
+            </ui:VisualElement>
+            <ui:Label name="cuvara-hosting-error" class="cuvara-hosting-error" />
+            <ui:Label name="cuvara-hosting-info" class="cuvara-hosting-info" />
+        </ui:VisualElement>
+        <ui:ScrollView name="cuvara-hosting-content" class="cuvara-hosting-content">
+            <ui:Foldout name="cuvara-hosting-section-token" class="cuvara-hosting-section" text="API token" value="true">
+                <ui:TextField name="cuvara-hosting-token-field" class="cuvara-hosting-field" label="Token" tooltip="Paste the API token. It is stored in the OS keychain (or EditorPrefs fallback), never in the project." />
+                <ui:VisualElement class="cuvara-hosting-button-row">
+                    <ui:Button name="cuvara-hosting-token-save" class="cuvara-hosting-button" text="Save" />
+                    <ui:Button name="cuvara-hosting-token-clear" class="cuvara-hosting-button" text="Clear" />
+                    <ui:Label name="cuvara-hosting-token-status" class="cuvara-hosting-status" text="No token" />
+                </ui:VisualElement>
+                <ui:Label name="cuvara-hosting-token-hint" class="cuvara-hosting-hint" />
+            </ui:Foldout>
+            <ui:Foldout name="cuvara-hosting-section-tenant" class="cuvara-hosting-section" text="Tenant" value="true">
+                <ui:DropdownField name="cuvara-hosting-tenant" class="cuvara-hosting-field" label="Tenant" />
+                <ui:Label name="cuvara-hosting-tenant-status" class="cuvara-hosting-status" text="No tenant selected" />
+            </ui:Foldout>
+            <ui:Foldout name="cuvara-hosting-section-stack" class="cuvara-hosting-section" text="Stack" value="true">
+                <ui:DropdownField name="cuvara-hosting-stack" class="cuvara-hosting-field" label="Stack" />
+                <ui:Label name="cuvara-hosting-stack-status" class="cuvara-hosting-status" text="No stack selected" />
+                <ui:Label name="cuvara-hosting-stack-health" class="cuvara-hosting-status" />
+                <ui:Label name="cuvara-hosting-deployed" class="cuvara-hosting-status" />
+                <ui:VisualElement class="cuvara-hosting-button-row">
+                    <ui:Button name="cuvara-hosting-refresh" class="cuvara-hosting-button" text="Refresh" />
+                </ui:VisualElement>
+            </ui:Foldout>
+            <ui:Foldout name="cuvara-hosting-section-repo" class="cuvara-hosting-section" text="Repository" value="true">
+                <ui:TextField name="cuvara-hosting-repo-name" class="cuvara-hosting-field" label="Repository" tooltip="Repository full name, for example owner/name." />
+                <ui:LongField name="cuvara-hosting-repo-installation" class="cuvara-hosting-field" label="Installation id" tooltip="GitHub App installation id." />
+                <ui:VisualElement class="cuvara-hosting-button-row">
+                    <ui:Button name="cuvara-hosting-repo-connect" class="cuvara-hosting-button" text="Connect" />
+                    <ui:Button name="cuvara-hosting-repo-disconnect" class="cuvara-hosting-button" text="Disconnect" />
+                </ui:VisualElement>
+                <ui:Label name="cuvara-hosting-repo-status" class="cuvara-hosting-status" text="Not connected" />
+            </ui:Foldout>
+            <ui:Foldout name="cuvara-hosting-section-build" class="cuvara-hosting-section" text="Build" value="true">
+                <ui:TextField name="cuvara-hosting-build-ref" class="cuvara-hosting-field" label="Commit or ref" tooltip="A 40 or 64 digit commit SHA, or a branch or tag name." />
+                <ui:VisualElement class="cuvara-hosting-button-row">
+                    <ui:Button name="cuvara-hosting-build-start" class="cuvara-hosting-button" text="Start Build" />
+                </ui:VisualElement>
+                <ui:VisualElement name="cuvara-hosting-builds" class="cuvara-hosting-list" />
+            </ui:Foldout>
+            <ui:Foldout name="cuvara-hosting-section-release" class="cuvara-hosting-section" text="Release" value="true">
+                <ui:Label name="cuvara-hosting-release-selected" class="cuvara-hosting-hint" text="Select a succeeded build above to release it." />
+                <ui:VisualElement class="cuvara-hosting-button-row">
+                    <ui:Button name="cuvara-hosting-release-create" class="cuvara-hosting-button" text="Create Release" />
+                    <ui:Button name="cuvara-hosting-rollback" class="cuvara-hosting-button" text="Rollback" tooltip="Roll the stack back to the build of its previous successful release." />
+                </ui:VisualElement>
+                <ui:VisualElement name="cuvara-hosting-releases" class="cuvara-hosting-list" />
+            </ui:Foldout>
+            <ui:Foldout name="cuvara-hosting-section-profile" class="cuvara-hosting-section" text="Write Connection Profile" value="true">
+                <ui:VisualElement class="cuvara-hosting-button-row">
+                    <ui:TextField name="cuvara-hosting-profile-path" class="cuvara-hosting-field cuvara-hosting-grow" label="Asset path" tooltip="Project-relative path under Assets/ that ends with .asset." />
+                    <ui:Button name="cuvara-hosting-profile-browse" class="cuvara-hosting-button" text="Browse" />
+                </ui:VisualElement>
+                <ui:TextField name="cuvara-hosting-profile-keyref" class="cuvara-hosting-field" label="Nakama key ref" tooltip="Optional name of the Nakama server key that your key source resolves at runtime. A name, never a key value." />
+                <ui:VisualElement class="cuvara-hosting-button-row">
+                    <ui:Button name="cuvara-hosting-profile-write" class="cuvara-hosting-button" text="Write" />
+                </ui:VisualElement>
+                <ui:Label name="cuvara-hosting-profile-result" class="cuvara-hosting-status" />
+            </ui:Foldout>
+            <ui:Foldout name="cuvara-hosting-section-advanced" class="cuvara-hosting-section" text="Advanced" value="false">
+                <ui:TextField name="cuvara-hosting-base-url" class="cuvara-hosting-field" label="API base URL" tooltip="Leave empty for the default. For the platform mock use http://127.0.0.1:4010/ (the MOCK_URL of sdk/mock)." />
+                <ui:Label name="cuvara-hosting-base-url-hint" class="cuvara-hosting-hint" />
+            </ui:Foldout>
+        </ui:ScrollView>
+    </ui:VisualElement>
+</ui:UXML>

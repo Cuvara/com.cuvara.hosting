@@ -1,0 +1,14 @@
+{
+  "name": "com.cuvara.hosting",
+  "version": "0.1.0",
+  "unity": "6000.6",
+  "displayName": "Cuvara Hosting",
+  "description": "C# client for the Cuvara hosting platform API.",
+  "author": {
+    "name": "Cuvara"
+  },
+  "license": "MIT",
+  "x-manualDependencies": {
+    "com.cuvara.netcode": "https://github.com/Cuvara/Netcode.git#v0.55.0"
+  }
+}

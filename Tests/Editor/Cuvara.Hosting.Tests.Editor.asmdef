@@ -1,0 +1,33 @@
+{
+  "name": "Cuvara.Hosting.Tests.Editor",
+  "rootNamespace": "Cuvara.Hosting.Tests.Editor",
+  "references": [
+    "Cuvara.Hosting.Runtime",
+    "Cuvara.Hosting.Editor",
+    "Cuvara.Netcode.Runtime",
+    "UnityEngine.TestRunner",
+    "UnityEditor.TestRunner"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "nunit.framework.dll"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS",
+    "CUVARA_HOSTING_NETCODE"
+  ],
+  "versionDefines": [
+    {
+      "name": "com.cuvara.netcode",
+      "expression": "0.55.0",
+      "define": "CUVARA_HOSTING_NETCODE"
+    }
+  ],
+  "noEngineReferences": false
+}

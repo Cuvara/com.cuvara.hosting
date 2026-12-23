@@ -1,0 +1,27 @@
+{
+  "name": "Cuvara.Hosting.Editor",
+  "rootNamespace": "Cuvara.Hosting.Editor",
+  "references": [
+    "Cuvara.Hosting.Runtime",
+    "Cuvara.Netcode.Runtime"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "CUVARA_HOSTING_NETCODE"
+  ],
+  "versionDefines": [
+    {
+      "name": "com.cuvara.netcode",
+      "expression": "0.55.0",
+      "define": "CUVARA_HOSTING_NETCODE"
+    }
+  ],
+  "noEngineReferences": false
+}

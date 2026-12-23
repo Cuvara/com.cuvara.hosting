@@ -1,0 +1,168 @@
+/* Cuvara Hosting window. Colors come from the Editor theme variables so the window reads in the light and the dark skin. */
+
+.cuvara-hosting-root {
+    flex-grow: 1;
+    color: var(--unity-colors-default-text);
+}
+
+.cuvara-hosting-banner {
+    flex-shrink: 0;
+    padding: 4px 6px 0 6px;
+}
+
+.cuvara-hosting-busy {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4px;
+    padding: 4px 6px;
+    border-width: 1px;
+    border-radius: 3px;
+    border-color: var(--unity-colors-default-border);
+    background-color: rgba(70, 130, 210, 0.18);
+}
+
+.cuvara-hosting-busy-label {
+    flex-grow: 1;
+    flex-shrink: 1;
+    white-space: normal;
+}
+
+.cuvara-hosting-error {
+    margin-bottom: 4px;
+    padding: 4px 6px;
+    border-width: 1px;
+    border-radius: 3px;
+    border-color: rgb(200, 70, 70);
+    background-color: rgba(200, 70, 70, 0.16);
+    color: var(--unity-colors-default-text);
+    white-space: normal;
+    -unity-text-align: upper-left;
+}
+
+.cuvara-hosting-info {
+    margin-bottom: 4px;
+    padding: 4px 6px;
+    border-width: 1px;
+    border-radius: 3px;
+    border-color: rgb(70, 160, 100);
+    background-color: rgba(70, 160, 100, 0.16);
+    color: var(--unity-colors-default-text);
+    white-space: normal;
+    -unity-text-align: upper-left;
+}
+
+.cuvara-hosting-content {
+    flex-grow: 1;
+    padding: 2px 6px 8px 6px;
+}
+
+.cuvara-hosting-section {
+    margin-top: 6px;
+    padding: 2px 6px 6px 6px;
+    border-width: 1px;
+    border-radius: 3px;
+    border-color: var(--unity-colors-default-border);
+}
+
+.cuvara-hosting-section > .unity-foldout__toggle .unity-toggle__text {
+    -unity-font-style: bold;
+}
+
+.cuvara-hosting-field {
+    margin: 2px 0;
+}
+
+.cuvara-hosting-grow {
+    flex-grow: 1;
+}
+
+.cuvara-hosting-button-row {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    margin: 2px 0;
+}
+
+.cuvara-hosting-button {
+    margin: 2px 4px 2px 0;
+    padding: 2px 10px;
+}
+
+.cuvara-hosting-button:disabled {
+    opacity: 0.5;
+}
+
+.cuvara-hosting-status {
+    margin: 2px 0;
+    white-space: normal;
+    -unity-text-align: upper-left;
+}
+
+.cuvara-hosting-hint {
+    margin: 2px 0;
+    opacity: 0.7;
+    white-space: normal;
+    -unity-text-align: upper-left;
+}
+
+.cuvara-hosting-list {
+    margin-top: 4px;
+    border-width: 1px;
+    border-radius: 3px;
+    border-color: var(--unity-colors-default-border);
+}
+
+.cuvara-hosting-row {
+    flex-direction: row;
+    align-items: center;
+    padding: 2px 4px;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--unity-colors-default-border);
+}
+
+.cuvara-hosting-row--selected {
+    background-color: rgba(70, 130, 210, 0.30);
+}
+
+.cuvara-hosting-row--empty {
+    opacity: 0.7;
+}
+
+.cuvara-hosting-cell {
+    flex-shrink: 1;
+    margin-right: 8px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.cuvara-hosting-cell--grow {
+    flex-grow: 1;
+}
+
+.cuvara-hosting-chip {
+    flex-shrink: 0;
+    margin-right: 8px;
+    padding: 0 6px;
+    border-radius: 7px;
+    background-color: rgba(128, 128, 128, 0.30);
+}
+
+.cuvara-hosting-chip--ok {
+    background-color: rgba(70, 160, 100, 0.40);
+}
+
+.cuvara-hosting-chip--bad {
+    background-color: rgba(200, 70, 70, 0.40);
+}
+
+.cuvara-hosting-chip--active {
+    background-color: rgba(70, 130, 210, 0.40);
+}
+
+.cuvara-hosting-row-button {
+    flex-shrink: 0;
+    margin: 0 0 0 4px;
+    padding: 0 8px;
+}
