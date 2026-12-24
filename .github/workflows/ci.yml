@@ -1,0 +1,246 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# runs-on uses the same expression as the Cuvara/hosting-platform workflows.
+# This public repo defines no CI_RUNS_ON variable, and the org's default
+# self-hosted runner group refuses public repos, so every job falls back to
+# the free GitHub-hosted ubuntu-latest runner.
+jobs:
+  package-json:
+    name: package.json
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-latest"') }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate package.json
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          # Strip CR so the script also behaves with a Windows jq.exe.
+          jq() { command jq "$@" | tr -d '\r'; }
+
+          fail() { echo "::error file=package.json::$1"; failed=1; }
+          failed=0
+
+          if ! jq -e . package.json >/dev/null; then
+            echo "::error file=package.json::package.json is not valid JSON"
+            exit 1
+          fi
+
+          # Semantic Versioning 2.0.0 (https://semver.org), strict.
+          semver='(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-((0|[1-9][0-9]*|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*)(\.(0|[1-9][0-9]*|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*))*))?(\+[0-9a-zA-Z-]+(\.[0-9a-zA-Z-]+)*)?'
+
+          name=$(jq -r '.name // ""' package.json)
+          version=$(jq -r '.version // ""' package.json)
+          unity=$(jq -r '.unity // ""' package.json)
+
+          [[ "$name" == "com.cuvara.hosting" ]] || fail "name must be com.cuvara.hosting, got '$name'"
+          [[ "$version" =~ ^${semver}$ ]] || fail "version '$version' is not a strict semver 2.0 version"
+          [[ "$unity" =~ ^[0-9]{4}\.[0-9]+$ ]] || fail "unity '$unity' must match YYYY.N (for example 6000.6)"
+
+          for field in displayName description license; do
+            value=$(jq -r --arg f "$field" '.[$f] // "" | if type == "string" then . else "" end' package.json)
+            [[ -n "${value//[[:space:]]/}" ]] || fail "$field must be a non-empty string"
+          done
+
+          if jq -e '.["x-manualDependencies"] != null' package.json >/dev/null; then
+            if ! jq -e '.["x-manualDependencies"] | type == "object"' package.json >/dev/null; then
+              fail "x-manualDependencies must be an object"
+            else
+              while IFS=$'\t' read -r dep url; do
+                [[ "$url" =~ ^https://github\.com/Cuvara/[A-Za-z0-9._-]+\.git#v${semver}$ ]] \
+                  || fail "x-manualDependencies[$dep] '$url' must be https://github.com/Cuvara/<repo>.git#v<semver>"
+              done < <(jq -r '.["x-manualDependencies"] | to_entries[] | [.key, (.value | tostring)] | @tsv' package.json)
+            fi
+          fi
+
+          tag_state="not found"
+          if git rev-parse -q --verify "refs/tags/v${version}" >/dev/null; then
+            tag_state="exists ($(git rev-parse --short "refs/tags/v${version}^{commit}"))"
+          fi
+          # Informational only: the tag is created after the version lands on main.
+          echo "Tag v${version}: ${tag_state}"
+
+          {
+            echo "### package.json"
+            echo
+            echo "- name: \`${name}\`"
+            echo "- version: \`${version}\`"
+            echo "- unity: \`${unity}\`"
+            echo "- tag \`v${version}\`: ${tag_state}"
+            if [[ "$failed" -eq 0 ]]; then echo "- result: valid"; else echo "- result: INVALID"; fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          exit "$failed"
+
+  source-match:
+    name: source match
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-latest"') }}
+    timeout-minutes: 15
+    env:
+      HAS_APP: ${{ secrets.APP_ID != '' }}
+    steps:
+      - name: Check secrets
+        if: env.HAS_APP != 'true'
+        run: |
+          echo "::warning::APP_ID secret is unavailable (fork pull request?). Skipping the hosting-platform source match."
+          echo "### Source match" >> "$GITHUB_STEP_SUMMARY"
+          echo "Skipped: APP_ID secret is unavailable." >> "$GITHUB_STEP_SUMMARY"
+
+      # Mint a short-lived token limited to contents:read on hosting-platform.
+      # This narrows the broader cuvara-bot installation token.
+      - name: Create read-only token
+        id: app
+        if: env.HAS_APP == 'true'
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ secrets.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: hosting-platform
+          permission-contents: read
+
+      - name: Checkout mirror
+        if: env.HAS_APP == 'true'
+        uses: actions/checkout@v4
+        with:
+          path: pkg
+          fetch-depth: 1
+
+      - name: Checkout hosting-platform
+        if: env.HAS_APP == 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: Cuvara/hosting-platform
+          token: ${{ steps.app.outputs.token }}
+          path: src
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Compare with sdk/com.cuvara.hosting
+        if: env.HAS_APP == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          # Strip CR so the script also behaves with a Windows jq.exe.
+          jq() { command jq "$@" | tr -d '\r'; }
+
+          SRC_PATH=sdk/com.cuvara.hosting
+          # Mirror-only files. .github/ exists only in the public mirror. README.md
+          # and CHANGELOG.md may carry mirror-side edits (CI badge, CI entry); they
+          # are compared but a difference only warns. Everything else must match.
+          MIRROR_ONLY=".github"
+          DOCS="README.md CHANGELOG.md"
+
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+
+          VERSION=$(jq -r '.version' pkg/package.json)
+
+          # tree_of <repo> <tree-ish> <paths-to-drop>: tree hash with those paths removed.
+          tree_of() {
+            local repo=$1 spec=$2 drop=$3 idx tree
+            idx=$(mktemp -u "$tmp/index.XXXXXX")
+            GIT_INDEX_FILE=$idx git -C "$repo" read-tree "$spec"
+            # shellcheck disable=SC2086
+            GIT_INDEX_FILE=$idx git -C "$repo" rm --cached -r -f -q --ignore-unmatch -- $drop
+            tree=$(GIT_INDEX_FILE=$idx git -C "$repo" write-tree)
+            rm -f "$idx"
+            echo "$tree"
+          }
+
+          version_at() {
+            git -C src show "$1:$SRC_PATH/package.json" 2>/dev/null | jq -r '.version // ""' 2>/dev/null || true
+          }
+
+          # Candidate source commits: a release tag wins, else every commit on
+          # origin/main that touched the package and carries this version.
+          candidates=()
+          for tag in "com.cuvara.hosting-v${VERSION}" "sdk-v${VERSION}"; do
+            if c=$(git -C src rev-parse -q --verify "refs/tags/${tag}^{commit}"); then
+              candidates=("$c")
+              echo "Using source tag ${tag} -> ${c}"
+              break
+            fi
+          done
+          if [[ ${#candidates[@]} -eq 0 ]]; then
+            while read -r c; do
+              [[ -n "$c" ]] || continue
+              [[ "$(version_at "$c")" == "$VERSION" ]] && candidates+=("$c")
+            done < <(git -C src rev-list origin/main -- "$SRC_PATH")
+          fi
+
+          if [[ ${#candidates[@]} -eq 0 ]]; then
+            echo "::error::no hosting-platform commit has com.cuvara.hosting ${VERSION}"
+            {
+              echo "### Source match"
+              echo "FAIL: no hosting-platform commit has com.cuvara.hosting ${VERSION}."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
+          pkg_core=$(tree_of pkg HEAD "$MIRROR_ONLY $DOCS")
+          pkg_full=$(tree_of pkg HEAD "$MIRROR_ONLY")
+
+          matched=""
+          for c in "${candidates[@]}"; do
+            if [[ "$(tree_of src "$c:$SRC_PATH" "$MIRROR_ONLY $DOCS")" == "$pkg_core" ]]; then
+              matched=$c
+              break
+            fi
+          done
+
+          if [[ -z "$matched" ]]; then
+            newest=${candidates[0]}
+            echo "::error::mirror content differs from hosting-platform ${SRC_PATH} at version ${VERSION} (newest candidate ${newest})"
+            mkdir "$tmp/cand"
+            git -C src archive "$newest:$SRC_PATH" | tar -x -C "$tmp/cand"
+            diff -r -q --exclude=.git --exclude=.github --exclude=README.md --exclude=CHANGELOG.md pkg "$tmp/cand" || true
+            {
+              echo "### Source match"
+              echo "FAIL: mirror differs from \`${SRC_PATH}\` at ${newest} (version ${VERSION})."
+              echo
+              echo '```'
+              diff -r -q --exclude=.git --exclude=.github --exclude=README.md --exclude=CHANGELOG.md pkg "$tmp/cand" || true
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
+          echo "Mirror matches hosting-platform ${matched} (${SRC_PATH}, version ${VERSION})."
+          {
+            echo "### Source match"
+            echo "PASS: mirror matches \`${SRC_PATH}\` at hosting-platform commit \`${matched}\` (version ${VERSION})."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [[ "$(tree_of src "$matched:$SRC_PATH" "$MIRROR_ONLY")" != "$pkg_full" ]]; then
+            echo "::warning::README.md or CHANGELOG.md differ from the source copy at ${matched}. Sync them into hosting-platform."
+            echo "Note: README.md or CHANGELOG.md differ from the source copy." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+          # Informational: has the source moved on without a version bump?
+          if [[ "$(version_at origin/main)" == "$VERSION" ]]; then
+            head_core=$(tree_of src "origin/main:$SRC_PATH" "$MIRROR_ONLY $DOCS")
+            if [[ "$head_core" != "$pkg_core" ]]; then
+              echo "::notice::hosting-platform origin/main has unpublished ${SRC_PATH} changes at version ${VERSION} (no version bump)."
+              echo "Notice: hosting-platform origin/main has unpublished changes at version ${VERSION}." >> "$GITHUB_STEP_SUMMARY"
+            fi
+          fi

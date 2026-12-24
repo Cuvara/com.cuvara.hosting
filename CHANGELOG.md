@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- GitHub Actions CI workflow (`.github/workflows/ci.yml`): validates `package.json` (name, semver version, `unity` field, manual dependency URLs) and checks that the package content matches `sdk/com.cuvara.hosting` in the private hosting-platform repository at the same version.
+
 ### Changed
 
 - Regenerated the SDK for contract 0.20.0 (42 operations). New operation `getStackMetrics` (`GET /v0/tenants/{tenant_id}/stacks/{stack_id}/metrics`, scope read) is available as `HostingClient.GetStackMetricsAsync`, with the `StackMetrics` model and its series types. The contract tests cover it.
