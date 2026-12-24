@@ -1,5 +1,7 @@
 # Cuvara Hosting
 
+[![CI](https://github.com/Cuvara/com.cuvara.hosting/actions/workflows/ci.yml/badge.svg)](https://github.com/Cuvara/com.cuvara.hosting/actions/workflows/ci.yml)
+
 Cuvara Hosting is a C# client package for the Cuvara hosting platform API.
 
 ## Installation
