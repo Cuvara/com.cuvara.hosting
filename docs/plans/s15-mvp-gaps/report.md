@@ -4,7 +4,7 @@ PENDING: sdkpub integration QA PASS at 33e6fe1; origin/main already merged (no c
 
 Candidate SHA: 33e6fe1ce78851357600adfa66652ac91d2db6c0   (`git rev-parse HEAD` in the QA tree: 33e6fe1ce78851357600adfa66652ac91d2db6c0 - equal)
 QA agent: claude   Implementers: sdkpub-ci: claude
-Tree: C:/Workspaces/UnityIndie/s15-mvp-gaps-int-sdkpub
+Tree: ${RPG_FACTORY_WORKSPACE}/s15-mvp-gaps-int-sdkpub
 
 ## Acceptance criteria
 | Task | Criterion | State | Evidence |
@@ -46,13 +46,13 @@ Fixed: none
 
 ## Gate
 Earlier run (2026-12-24): NOT READY (exit 1). Rerun after this report is committed; see the PR conversation for the final result.
-Command: `python3 -B rpg-factory/scripts/factory-pipeline.py gate C:\Users\duycu\.claude\plans\s15-mvp-gaps.plan.json`
+Command: `python3 -B rpg-factory/scripts/factory-pipeline.py gate ~/.claude/plans/s15-mvp-gaps.plan.json`
 - Blockers:
-  - hub: integration tree C:/Workspaces/UnityIndie/feat-mvp-s15-mvp-gaps has uncommitted changes
-  - netcode: integration tree C:/Workspaces/UnityIndie/s15-mvp-gaps-int-netcode has uncommitted changes
+  - hub: integration tree ${RPG_FACTORY_WORKSPACE}/feat-mvp-s15-mvp-gaps has uncommitted changes
+  - netcode: integration tree ${RPG_FACTORY_WORKSPACE}/s15-mvp-gaps-int-netcode has uncommitted changes
   - netcode: fast checks not PASS on the integrated tree: check-metas STALE
-  - platform: integration tree C:/Workspaces/UnityIndie/s15-mvp-gaps-int-platform has uncommitted changes
-  - server: integration tree C:/Workspaces/UnityIndie/s15-mvp-gaps-int-server has uncommitted changes
+  - platform: integration tree ${RPG_FACTORY_WORKSPACE}/s15-mvp-gaps-int-platform has uncommitted changes
+  - server: integration tree ${RPG_FACTORY_WORKSPACE}/s15-mvp-gaps-int-server has uncommitted changes
   - server: fast checks not PASS on the integrated tree: verify-test-counters STALE
 - No blocker names sdkpub.
 - Commands the gate printed: not printed - gate NOT_READY
