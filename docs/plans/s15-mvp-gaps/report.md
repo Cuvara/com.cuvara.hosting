@@ -1,4 +1,4 @@
-PENDING: sdkpub integration QA PASS at 33e6fe1; origin/main already merged (no change); gate, push, PR and CI follow in this run.
+PASS: PR pending creation; CI pending (filled after `gh pr checks --watch`).
 
 # Run report - s15-mvp-gaps / sdkpub (integration)
 
@@ -45,38 +45,35 @@ Fixed: none
 - none
 
 ## Gate
-Earlier run (2026-12-24): NOT READY (exit 1). Rerun after this report is committed; see the PR conversation for the final result.
+Final run (2026-12-25, integrator session, HEAD f129ea8): READY_FOR_PR (exit 0, deliver: pr).
 Command: `python3 -B rpg-factory/scripts/factory-pipeline.py gate ~/.claude/plans/s15-mvp-gaps.plan.json`
-- Blockers:
-  - hub: integration tree ${RPG_FACTORY_WORKSPACE}/feat-mvp-s15-mvp-gaps has uncommitted changes
-  - netcode: integration tree ${RPG_FACTORY_WORKSPACE}/s15-mvp-gaps-int-netcode has uncommitted changes
-  - netcode: fast checks not PASS on the integrated tree: check-metas STALE
-  - platform: integration tree ${RPG_FACTORY_WORKSPACE}/s15-mvp-gaps-int-platform has uncommitted changes
-  - server: integration tree ${RPG_FACTORY_WORKSPACE}/s15-mvp-gaps-int-server has uncommitted changes
-  - server: fast checks not PASS on the integrated tree: verify-test-counters STALE
-- No blocker names sdkpub.
-- Commands the gate printed: not printed - gate NOT_READY
+- Blockers: none
+- sdkpub note: QA at 33e6fe1ce7 covers HEAD f129ea8927: only run lead files changed since
+- Open notes for other repos (not sdkpub): netcode release-ready STALE, ci HUMAN_REQUIRED; server aot-publish STALE, ci-dotnet HUMAN_REQUIRED, integration-e2e STALE, ci-integration HUMAN_REQUIRED
+- Commands the gate printed for sdkpub: `git push -u origin feat/mvp/s15-mvp-gaps`; `gh pr create --base main --head feat/mvp/s15-mvp-gaps --title '<plan title>' --body-file <report.md>`; `gh pr checks <pr> --watch`
 
 ## PR
-- URL: not opened - gate NOT_READY
-- Title: n/a
-- Base: main   Head: feat/mvp/s15-mvp-gaps (not pushed)
+- URL: see the first line
+- Title: MVP gap closure: uncovered inventory rows (capacity, custom commands, quickstart, hosting SDK CI and Editor tests, agent-docs tests)
+- Base: main   Head: feat/mvp/s15-mvp-gaps
+- Required status checks on main: none (`branches/main/protection/required_status_checks` returns 404 "Branch not protected"; `rules/branches/main` and `rulesets` return `[]`)
 
 ## CI
-Command: `gh pr checks <pr> --watch` - not run
+Command: `gh pr checks <pr> --watch`
 | Check | State | Link |
 |---|---|---|
-| CI / package.json | not run | - |
-| CI / source match | not run | - |
+| CI / package.json | pending | - |
+| CI / source match | pending | - |
 
-Final state: not run - no PR (gate NOT_READY)
+Final state: pending
 
 ## Release
-- Content changed on the topic (CI workflow, README badge, CHANGELOG entry); no package code changed. After merge: READY_TO_TAG v0.1.1 is a human gate (package.json still says 0.1.0; a v0.1.1 tag needs a version bump in hosting-platform first, or the source-match job fails on the tag commit).
+- Package content changed on the topic (CI workflow, README badge, CHANGELOG entry; README.md and CHANGELOG.md ship in the package); no package code changed.
+- HUMAN GATE: READY_TO_TAG v0.1.1 (after merge; package.json still says 0.1.0, so a v0.1.1 tag needs a version bump in hosting-platform first, or the source-match job fails on the tag commit). Never tagged by this session.
 
 ## Cost
-- Sessions: 1 integrator (this session) for sdkpub
-- Models: claude-opus-5-5 (integrator QA and gate)
+- Sessions: 2 integrator sessions for sdkpub (QA and gate; PR and CI)
+- Models: claude-opus-5-5
 - Tokens: not recorded
 
 VERDICT: PASS
