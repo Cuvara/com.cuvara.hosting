@@ -13,7 +13,7 @@ namespace Cuvara.Hosting.UnitTests.Contract
 {
     public sealed class OperationCountTests
     {
-        private const int ExpectedOperations = 42;
+        private const int ExpectedOperations = 53;
         private readonly ITestOutputHelper _output;
 
         public OperationCountTests(ITestOutputHelper output)
@@ -22,7 +22,7 @@ namespace Cuvara.Hosting.UnitTests.Contract
         }
 
         [Fact]
-        public void ContractDeclaresFortyTwoDistinctOperations()
+        public void ContractDeclaresFortyFourDistinctOperations()
         {
             _output.WriteLine("operations: " + ContractInfo.OperationCount);
             Assert.Equal(ExpectedOperations, ContractInfo.OperationCount);
