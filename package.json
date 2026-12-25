@@ -1,6 +1,6 @@
 {
   "name": "com.cuvara.hosting",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "unity": "6000.6",
   "displayName": "Cuvara Hosting",
   "description": "C# client for the Cuvara hosting platform API.",
