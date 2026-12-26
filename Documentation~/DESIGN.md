@@ -18,7 +18,7 @@ Underlying transport and provider exception messages and inner exceptions are di
 
 ## Idempotency and retries
 
-An idempotency key is generated once per logical POST or DELETE call and reused for every replay. The default factory emits 128 random bits as 32 lowercase hexadecimal characters. A caller may provide a key through `RequestOptions`; GET, HEAD, PUT, and DELETE are replayable, and POST or PATCH are replayable when a key is present. Other methods are not automatically replayed. GET, HEAD, PUT, and PATCH carry no key unless the caller supplies one.
+An idempotency key is generated once per logical POST, PUT, or DELETE call and reused for every replay. The default factory emits 128 random bits as 32 lowercase hexadecimal characters. A caller may provide a key through `RequestOptions`; GET, HEAD, PUT, and DELETE are replayable, and POST or PATCH are replayable when a key is present. Other methods are not automatically replayed. GET, HEAD, and PATCH carry no key unless the caller supplies one.
 
 | Response or failure | Replay condition | Wait |
 | --- | --- | --- |

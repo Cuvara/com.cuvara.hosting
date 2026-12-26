@@ -29,8 +29,9 @@ namespace Cuvara.Hosting.UnitTests.Client
 
         [Theory]
         [InlineData("POST")]
+        [InlineData("PUT")]
         [InlineData("DELETE")]
-        public async Task PostAndDeleteGetStableIdempotencyKey(string method)
+        public async Task PostPutAndDeleteGetStableIdempotencyKey(string method)
         {
             var fake = new FakeTransport(new HostingHttpResponse(503), new HostingHttpResponse(200));
             var options = NewOptions(fake, null);
@@ -64,11 +65,42 @@ namespace Cuvara.Hosting.UnitTests.Client
         }
 
         [Fact]
-        public async Task CallerIdempotencyKeyIsUsed()
+        public async Task PutWithoutCallerKeySendsOneGeneratedKeyOnEveryRetry()
+        {
+            var fake = new FakeTransport(new HostingHttpResponse(503), new HostingHttpResponse(503), new HostingHttpResponse(200));
+            var options = NewOptions(fake, null);
+            options.Delay = (_, _) => Task.CompletedTask;
+            int keys = 0;
+            options.IdempotencyKeyFactory = () => "put-key-" + ++keys;
+
+            await new HostingApiClient(options, fake).SendAsync("PUT", "v1/items");
+
+            Assert.Equal(3, fake.Requests.Count);
+            Assert.Equal(1, keys);
+            Assert.All(fake.Requests, request => Assert.Equal("put-key-1", request.Header("Idempotency-Key")));
+        }
+
+        [Fact]
+        public async Task PutFailsWhenTheKeyFactoryReturnsNoKey()
         {
             var fake = new FakeTransport(new HostingHttpResponse(200));
             var options = NewOptions(fake, null);
-            await new HostingApiClient(options, fake).SendAsync("PATCH", "v1/items", null,
+            options.IdempotencyKeyFactory = () => null!;
+
+            await Assert.ThrowsAsync<InvalidOperationException>(() =>
+                new HostingApiClient(options, fake).SendAsync("PUT", "v1/items"));
+            Assert.Empty(fake.Requests);
+        }
+
+        [Theory]
+        [InlineData("PUT")]
+        [InlineData("PATCH")]
+        public async Task CallerIdempotencyKeyIsUsed(string method)
+        {
+            var fake = new FakeTransport(new HostingHttpResponse(200));
+            var options = NewOptions(fake, null);
+            options.IdempotencyKeyFactory = () => throw new InvalidOperationException("The factory must not run when the caller gives a key.");
+            await new HostingApiClient(options, fake).SendAsync(method, "v1/items", null,
                 new RequestOptions { IdempotencyKey = "caller-key" });
             Assert.Equal("caller-key", fake.Requests[0].Header("Idempotency-Key"));
         }

@@ -8,6 +8,12 @@ namespace Cuvara.Hosting
 {
     public sealed class HostingClientOptions
     {
+        /// <summary>SDK version. Must equal the version in package.json (checked by a unit test).</summary>
+        public const string SdkVersion = "0.2.0";
+
+        /// <summary>Default User-Agent value, built from <see cref="SdkVersion"/>.</summary>
+        public const string DefaultUserAgent = "Cuvara.Hosting/" + SdkVersion;
+
         private Uri _baseUrl;
 
         public HostingClientOptions(Uri baseUrl)
@@ -26,7 +32,7 @@ namespace Cuvara.Hosting
         public TimeSpan Timeout { get; set; } = TimeSpan.FromSeconds(100);
         public int MaxRetries { get; set; } = 2;
         public Func<string>? IdempotencyKeyFactory { get; set; }
-        public string UserAgent { get; set; } = "Cuvara.Hosting/0.1.0";
+        public string UserAgent { get; set; } = DefaultUserAgent;
         public Func<TimeSpan, CancellationToken, Task> Delay { get; set; } = Task.Delay;
 
         public override string ToString() => "HostingClientOptions { BaseUrl=" + _baseUrl.AbsoluteUri +

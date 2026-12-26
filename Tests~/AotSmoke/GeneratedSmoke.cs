@@ -42,7 +42,7 @@ internal static class GeneratedSmoke
         {
         }
 
-        if (ContractInfo.OperationCount != 42 || ContractInfo.OperationIds.Length != 42) return "contract info";
+        if (ContractInfo.OperationCount != 53 || ContractInfo.OperationIds.Length != 53) return "contract info";
         return null;
     }
 }
