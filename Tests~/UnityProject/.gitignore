@@ -1,0 +1,19 @@
+# Unity-generated, never committed
+/Library/
+/Temp/
+/Logs/
+/UserSettings/
+/obj/
+/artifacts/
+/Build/
+/Builds/
+/MemoryCaptures/
+
+# Generated IDE projects
+*.csproj
+*.sln
+*.slnx
+*.suo
+*.user
+.vs/
+.idea/

@@ -53,13 +53,14 @@ namespace Cuvara.Hosting
             TimeSpan timeout = options?.Timeout ?? _timeout;
             HostingClientOptions.ValidateTimeout(timeout, nameof(options));
             string? key = options?.IdempotencyKey;
-            if (key == null && (method == "POST" || method == "DELETE")) key = _idempotencyKeyFactory();
+            bool keyRequired = method == "POST" || method == "PUT" || method == "DELETE";
+            if (key == null && keyRequired) key = _idempotencyKeyFactory();
             if (key != null)
             {
                 if (string.IsNullOrWhiteSpace(key)) throw new ArgumentException("An idempotency key cannot be empty.", nameof(options));
                 HostingHttpRequest.ValidateHeader("Idempotency-Key", key);
             }
-            else if (method == "POST" || method == "DELETE")
+            else if (keyRequired)
                 throw new InvalidOperationException("The idempotency key factory returned no key.");
             bool replayable = method == "GET" || method == "HEAD" || method == "PUT" || method == "DELETE" ||
                 ((method == "POST" || method == "PATCH") && key != null);

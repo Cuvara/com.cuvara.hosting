@@ -1,7 +1,5 @@
 # Cuvara Hosting
 
-[![CI](https://github.com/Cuvara/com.cuvara.hosting/actions/workflows/ci.yml/badge.svg)](https://github.com/Cuvara/com.cuvara.hosting/actions/workflows/ci.yml)
-
 Cuvara Hosting is a C# client package for the Cuvara hosting platform API.
 
 ## Installation
@@ -9,10 +7,10 @@ Cuvara Hosting is a C# client package for the Cuvara hosting platform API.
 Install the preview package from its Git URL through Unity Package Manager (**Add package from git URL**):
 
 ```text
-https://github.com/Cuvara/com.cuvara.hosting.git#v0.1.0
+https://github.com/Cuvara/com.cuvara.hosting.git#v0.2.0
 ```
 
-This URL is available once the public `Cuvara/com.cuvara.hosting` repository and its `v0.1.0` tag exist. Replace `#v0.1.0` with the `#vX.Y.Z` tag of the required release.
+This URL is available once the public `Cuvara/com.cuvara.hosting` repository and its `v0.2.0` tag exist. Replace `#v0.2.0` with the `#vX.Y.Z` tag of the required release.
 
 ### Editor tools and the Netcode dependency
 
@@ -73,7 +71,7 @@ Long operations poll in the background and do not block the Editor. When a call 
 
 ## Status
 
-Version 0.1.0 preview.
+Version 0.2.0 preview.
 
 ## Layout
 
